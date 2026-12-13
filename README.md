@@ -100,6 +100,7 @@ ERROR on line 2: wire 'C' is used but never defined
 | `mux2to1.txt` | 2-to-1 multiplexer | 4 | Selects D0 or D1 according to Sel |
 | `comparator1.txt` | 1-bit comparator | 1 | Outputs 1 when A equals B |
 | `comparator2.txt` | 2-bit comparator | 15 | Compares A and B, giving EQ, GT and LT |
+| `ripple_adder4.txt` | 4-bit ripple-carry adder | 20 | Adds two 4-bit numbers plus a carry-in |
 
 ### 2-to-1 multiplexer
 
@@ -115,6 +116,20 @@ never none. That is a useful correctness check on the whole simulator:
 
 ![Truth table of the 2-bit comparator, showing exactly one of EQ, GT and LT high in each of the 16 input states](images/comparator_truth_table.png)
 
+### 4-bit ripple-carry adder
+
+Four full adders chained end to end: each stage's carry-out becomes the next
+stage's carry-in. That chain is what "ripple" refers to, and it is also the
+circuit's main weakness — stage 3 cannot settle until the carry has travelled
+through all four stages.
+
+![Block diagram of a 4-bit ripple-carry adder: four full-adder stages with the carry chaining from stage 0 to stage 3](images/ripple_adder4_schematic.png)
+
+With 9 inputs its truth table has 512 rows. Every one of them was checked against
+`A + B + Cin`, and all 512 agree. It is also the point where exhaustive truth
+tables stop being practical, which is what motivates the test-vector mode on the
+roadmap below.
+
 ## How it works
 
 1. **Parse** — each line becomes a `Gate` struct (type, output wire, input wires),
@@ -129,7 +144,8 @@ never none. That is a useful correctness check on the whole simulator:
 
 ## Roadmap
 
-- [ ] 4-bit ripple-carry adder
+- [x] 4-bit ripple-carry adder
+- [ ] Run named test vectors instead of the full truth table
 - [ ] Topological sort, so gate order in the netlist no longer matters
 - [ ] Gate and propagation-delay counting
 - [ ] Sequential logic (D flip-flops, clocked simulation)
