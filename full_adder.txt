@@ -1,0 +1,14 @@
+# Full Adder
+# Adds A + B + Cin, producing Sum and Carry-out.
+
+INPUTS A B Cin
+
+XOR  s1    A   B
+AND  c1    A   B
+
+XOR  Sum   s1  Cin
+AND  c2    s1  Cin
+
+OR   Carry c1  c2
+
+OUTPUTS Sum Carry

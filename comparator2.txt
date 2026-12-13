@@ -1,0 +1,23 @@
+# 2-bit Magnitude Comparator
+INPUTS A1 A0 B1 B0
+
+XNOR e1   A1  B1
+XNOR e0   A0  B0
+
+AND  EQ   e1  e0
+
+NOT  nB1  B1
+AND  g1   A1  nB1
+NOT  nB0  B0
+AND  g0   A0  nB0
+AND  g0e  e1  g0
+OR   GT   g1  g0e
+
+NOT  nA1  A1
+AND  l1   nA1 B1
+NOT  nA0  A0
+AND  l0   nA0 B0
+AND  l0e  e1  l0
+OR   LT   l1  l0e
+
+OUTPUTS EQ GT LT

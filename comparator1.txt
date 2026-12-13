@@ -1,0 +1,3 @@
+INPUTS A B
+XNOR  Equal  A  B
+OUTPUTS Equal

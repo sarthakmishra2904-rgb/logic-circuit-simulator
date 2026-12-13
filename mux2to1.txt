@@ -1,0 +1,11 @@
+# 2-to-1 Multiplexer
+# Y = D0 when Sel=0, D1 when Sel=1
+
+INPUTS D0 D1 Sel
+
+NOT  nSel   Sel
+AND  path0  D0    nSel
+AND  path1  D1    Sel
+OR   Y      path0 path1
+
+OUTPUTS Y

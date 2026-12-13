@@ -1,0 +1,10 @@
+# Compiled binary (built from source, not committed)
+logic_simulator
+
+# macOS
+.DS_Store
+
+# Build artefacts
+*.o
+*.out
+*.dSYM/
