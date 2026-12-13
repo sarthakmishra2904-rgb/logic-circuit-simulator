@@ -1,0 +1,35 @@
+# 4-bit Ripple-Carry Adder
+# Adds A3A2A1A0 + B3B2B1B0 + Cin, giving S3S2S1S0 and Cout
+# Four full adders chained: each stage's carry-out is the next stage's carry-in.
+
+INPUTS A3 A2 A1 A0 B3 B2 B1 B0 Cin
+
+# ---- stage 0 : A0 + B0 + Cin -> S0, carry C1 ----
+XOR  p0   A0  B0
+AND  g0   A0  B0
+XOR  S0   p0  Cin
+AND  k0   p0  Cin
+OR   C1   g0  k0
+
+# ---- stage 1 : A1 + B1 + C1 -> S1, carry C2 ----
+XOR  p1   A1  B1
+AND  g1   A1  B1
+XOR  S1   p1  C1
+AND  k1   p1  C1
+OR   C2   g1  k1
+
+# ---- stage 2 : A2 + B2 + C2 -> S2, carry C3 ----
+XOR  p2   A2  B2
+AND  g2   A2  B2
+XOR  S2   p2  C2
+AND  k2   p2  C2
+OR   C3   g2  k2
+
+# ---- stage 3 : A3 + B3 + C3 -> S3, carry Cout ----
+XOR  p3   A3  B3
+AND  g3   A3  B3
+XOR  S3   p3  C3
+AND  k3   p3  C3
+OR   Cout g3  k3
+
+OUTPUTS S3 S2 S1 S0 Cout
