@@ -7,6 +7,10 @@ the circuit's complete truth table.
 No circuit logic is hardcoded. Adding a new circuit means writing a new text file,
 not changing the source.
 
+![Full adder: the netlist on the left, the gate-level circuit it describes on the right](images/fulladder_schematic.png)
+
+Running that full adder produces its truth table:
+
 ```
   A  B  Cin  |  Sum  Carry
 --------------------------
@@ -52,7 +56,8 @@ OUTPUTS Sum Carry        # wires to report in the truth table
 ```
 
 Gates are evaluated in the order they appear, so every input wire must already be
-an `INPUTS` name or the output of an earlier gate.
+an `INPUTS` name or the output of an earlier gate. The parser enforces this, which
+is what lets the simulator evaluate gates in a single pass.
 
 ### Example — full adder
 
@@ -70,6 +75,23 @@ OR   Carry c1  c2
 OUTPUTS Sum Carry
 ```
 
+## Error reporting
+
+A malformed netlist is rejected with the line number, the offending line, and what
+was expected:
+
+```
+ERROR on line 2: XOR needs 2 input wires, found only 1 ('A')
+  Your line: XOR Sum A
+  Expected:  XOR  Sum  A  <input2>
+```
+
+```
+ERROR on line 2: wire 'C' is used but never defined
+  Your line: AND Y A C
+  Add it to INPUTS, or make it the output of an earlier gate.
+```
+
 ## Included circuits
 
 | File | Circuit | Gates | Description |
@@ -79,16 +101,27 @@ OUTPUTS Sum Carry
 | `comparator1.txt` | 1-bit comparator | 1 | Outputs 1 when A equals B |
 | `comparator2.txt` | 2-bit comparator | 15 | Compares A and B, giving EQ, GT and LT |
 
-The 2-bit comparator is a useful correctness check: across all 16 input
-combinations, exactly one of EQ, GT and LT is high — never two, never none.
+### 2-to-1 multiplexer
+
+![Gate-level schematic of a 2-to-1 multiplexer built from one NOT, two AND gates and one OR gate](images/mux2to1_schematic.png)
+
+### 2-bit comparator
+
+The largest circuit in the set, at 15 gates. It compares two 2-bit numbers by
+checking the high bits first and using the low bits only as a tiebreaker.
+
+Across all 16 input states, exactly one of EQ, GT and LT is high — never two,
+never none. That is a useful correctness check on the whole simulator:
+
+![Truth table of the 2-bit comparator, showing exactly one of EQ, GT and LT high in each of the 16 input states](images/comparator_truth_table.png)
 
 ## How it works
 
 1. **Parse** — each line becomes a `Gate` struct (type, output wire, input wires),
    collected into a `Circuit` along with its input and output wire names.
-2. **Validate** — as gates are read, a set of driven wires is maintained so that
-   undefined and double-driven wires are caught at parse time, with the line number
-   and the offending line reported.
+2. **Validate** — as gates are read, a set of driven wires is maintained, so
+   undefined and double-driven wires are caught at parse time, reported with the
+   line number and the offending line.
 3. **Simulate** — a `map<string,int>` holds every wire's value. The primary inputs
    are driven, then each gate is evaluated in order.
 4. **Tabulate** — the simulator loops over all 2^n input combinations, running the
